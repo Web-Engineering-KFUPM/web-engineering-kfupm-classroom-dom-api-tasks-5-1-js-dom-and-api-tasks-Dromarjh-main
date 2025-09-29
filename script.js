@@ -4,6 +4,8 @@
 All tasks in one file (script.js)
 =======================================
 */
+document.addEventListener("DOMContentLoaded", function () {
+    // all your DOM code here
 
 /*  
 =======================================
@@ -19,7 +21,9 @@ inside the <p> element with id="t1-msg".
 💡 Hint:
 document.getElementById("t1-msg").innerHTML = "Hello, World!";
 */
- 
+
+document.getElementById("t1-msg").innerHTML = "Hello, World!";
+
 
 /*  
 =======================================
@@ -41,6 +45,11 @@ button.addEventListener("click", function () {
 });
 */
  
+const button = document.getElementById("t2-btn");
+button.addEventListener("click", function () {
+      document.getElementById("t2-status").innerHTML = "You clicked the button!";
+});
+
 
 /*  
 =======================================
@@ -68,7 +77,29 @@ Use:
 data.content   // the quote text
 data.author    // the author
 */
- 
+
+const API_Button = document.getElementById("t3-loadQuote");
+API_Button.addEventListener("click", function () {
+    fetch("https://dummyjson.com/quotes/random")
+    .then(function (response) {
+      if (!response.ok) {                 // not 2xx → treat as an error
+        throw new Error("HTTP " + response.status);
+      }
+      return response.json();             // turn response body into JS object
+    })
+    .then(function (data) {
+      // use the JSON data here
+      document.getElementById("t3-quote").textContent = `"${data.quote}"`;
+      document.getElementById("t3-author").textContent = `— ${data.author}`;
+    })
+    .catch(function (err) {
+        document.getElementById("t3-quote").textContent =
+        "Could not load quote. Please try again.";});
+});
+
+
+
+
 
 /*  
 =======================================
@@ -94,3 +125,45 @@ data.main.temp      → temperature (°C)
 data.main.humidity  → humidity (%)
 data.wind.speed     → wind speed (m/s)
 */
+
+const weatherBtn = document.getElementById("t4-loadWx");
+
+weatherBtn.addEventListener("click", async function () {
+  const tempEl = document.getElementById("t4-temp");
+  const humEl  = document.getElementById("t4-hum");
+  const windEl = document.getElementById("t4-wind");
+  const errEl  = document.getElementById("t4-err");
+
+  const base  = "https://api.openweathermap.org/data/2.5/weather";
+  const city  = "Dammam,sa";
+  const units = "metric";
+  const key   = "f8ecf5f88455b64f2f790ad9d0299a72"; // API key
+  const url   = `${base}?q=${encodeURIComponent(city)}&appid=${key}&units=${units}`;
+
+  try {
+    weatherBtn.disabled = true;
+    errEl.textContent = "Loading…";
+    tempEl.textContent = "—";
+    humEl.textContent  = "—";
+    windEl.textContent = "—";
+
+  
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+
+    const data = await res.json();
+
+    tempEl.textContent = data.main.temp + " °C";
+    humEl.textContent  = data.main.humidity + " %";
+    windEl.textContent = data.wind.speed + " m/s";
+    errEl.textContent  = "";
+  } catch (err) {
+    errEl.textContent = "Could not load weather data.";
+    console.error(err);
+  } finally {
+    weatherBtn.disabled = false;
+  }
+});
+
+
+});
